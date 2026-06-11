@@ -1,0 +1,2332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Red Teaming Roadmap — Cyber Assassins</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  :root {
+    --bg:        #0a0c10;
+    --surface:   #0f1117;
+    --card:      #13161e;
+    --border:    #1e2330;
+    --red:       #e8192c;
+    --red-dim:   #8b0f19;
+    --red-glow:  rgba(232,25,44,0.15);
+    --amber:     #f59e0b;
+    --green:     #22c55e;
+    --blue:      #3b82f6;
+    --purple:    #a855f7;
+    --text:      #e2e8f0;
+    --muted:     #64748b;
+    --subtle:    #334155;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+    overflow-x: hidden;
+  }
+
+  /* ── SCANLINE overlay ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.03) 2px, rgba(0,0,0,.03) 4px);
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 24px 60px;
+    overflow: hidden;
+  }
+
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(232,25,44,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,25,44,.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 100%);
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 700px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(232,25,44,.18) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -55%);
+    pointer-events: none;
+  }
+
+  .brand-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .25em;
+    color: var(--red);
+    text-transform: uppercase;
+    border: 1px solid var(--red-dim);
+    padding: 5px 16px;
+    border-radius: 2px;
+    margin-bottom: 28px;
+    background: rgba(232,25,44,.06);
+    display: inline-block;
+  }
+
+  .hero h1 {
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 900;
+    line-height: .95;
+    letter-spacing: -.03em;
+    color: #fff;
+    position: relative;
+  }
+
+  .hero h1 span {
+    color: var(--red);
+    text-shadow: 0 0 40px rgba(232,25,44,.5);
+  }
+
+  .hero-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 20px;
+    letter-spacing: .1em;
+  }
+
+  .hero-sub strong { color: var(--red); }
+
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 36px;
+  }
+
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    padding: 5px 14px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .badge-red    { background: rgba(232,25,44,.12);  color: #fb7185; border: 1px solid rgba(232,25,44,.3); }
+  .badge-amber  { background: rgba(245,158,11,.10); color: #fcd34d; border: 1px solid rgba(245,158,11,.3); }
+  .badge-green  { background: rgba(34,197,94,.10);  color: #4ade80; border: 1px solid rgba(34,197,94,.3); }
+  .badge-blue   { background: rgba(59,130,246,.10); color: #7dd3fc; border: 1px solid rgba(59,130,246,.3); }
+  .badge-purple { background: rgba(168,85,247,.10); color: #d8b4fe; border: 1px solid rgba(168,85,247,.3); }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: .2em;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .scroll-hint::after {
+    content: '';
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, var(--red), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollPulse {
+    0%,100% { opacity: .3; }
+    50%      { opacity: 1; }
+  }
+
+  /* ── TIMELINE NAV ── */
+  .toc-strip {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    overflow-x: auto;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    scrollbar-width: none;
+  }
+
+  .toc-strip::-webkit-scrollbar { display: none; }
+
+  .toc-inner {
+    display: flex;
+    gap: 0;
+    max-width: 1280px;
+    margin: 0 auto;
+    white-space: nowrap;
+  }
+
+  .toc-item {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    padding: 14px 20px;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color .2s, border-color .2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toc-item:hover { color: var(--text); border-bottom-color: var(--red); }
+
+  .toc-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: .5;
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* ── PHASE BLOCK ── */
+  .phase {
+    padding: 80px 0;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+    margin-bottom: 48px;
+  }
+
+  .phase-number {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--red);
+    opacity: .18;
+    line-height: 1;
+    flex-shrink: 0;
+    min-width: 80px;
+    text-align: right;
+  }
+
+  .phase-meta { flex: 1; }
+
+  .phase-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .25em;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .phase-title {
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -.02em;
+    line-height: 1.1;
+    margin-bottom: 14px;
+  }
+
+  .phase-desc {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 680px;
+    line-height: 1.7;
+  }
+
+  .phase-duration {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--amber);
+    background: rgba(245,158,11,.08);
+    border: 1px solid rgba(245,158,11,.2);
+    padding: 4px 12px;
+    border-radius: 2px;
+    display: inline-block;
+    margin-top: 12px;
+  }
+
+  /* ── GRID ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 20px;
+  }
+
+  .card-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  /* ── TOPIC CARD ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 24px;
+    transition: border-color .2s, transform .2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--red), transparent);
+    opacity: 0;
+    transition: opacity .2s;
+  }
+
+  .card:hover { border-color: var(--subtle); transform: translateY(-2px); }
+  .card:hover::before { opacity: 1; }
+
+  .card-accent-amber::before  { background: linear-gradient(90deg, var(--amber), transparent); }
+  .card-accent-green::before  { background: linear-gradient(90deg, var(--green), transparent); }
+  .card-accent-blue::before   { background: linear-gradient(90deg, var(--blue), transparent); }
+  .card-accent-purple::before { background: linear-gradient(90deg, var(--purple), transparent); }
+
+  .card-icon {
+    font-size: 22px;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 10px;
+    letter-spacing: -.01em;
+  }
+
+  .card-body {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+
+  /* ── CHECKLIST ── */
+  .checklist {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .checklist li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .checklist li::before {
+    content: '▸';
+    color: var(--red);
+    flex-shrink: 0;
+    margin-top: 1px;
+    font-size: 10px;
+  }
+
+  .check-green li::before  { color: var(--green); }
+  .check-amber li::before  { color: var(--amber); }
+  .check-blue li::before   { color: var(--blue); }
+  .check-purple li::before { color: var(--purple); }
+
+  /* ── SPLIT CARD ── */
+  .split-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color .2s;
+  }
+
+  .split-card:hover { border-color: var(--subtle); }
+
+  .split-card-head {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .split-card-head-icon { font-size: 18px; }
+
+  .split-card-head-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .split-card-head-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: .1em;
+    margin-top: 2px;
+  }
+
+  .split-card-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .split-card-col {
+    padding: 16px 20px;
+  }
+
+  .split-card-col + .split-card-col {
+    border-left: 1px solid var(--border);
+  }
+
+  .col-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .col-label-theory { color: var(--blue); }
+  .col-label-practical { color: var(--green); }
+
+  /* ── TOOLS TABLE ── */
+  .tools-section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .tools-section-head {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .tools-section-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1px;
+    background: var(--border);
+  }
+
+  .tool-cell {
+    background: var(--card);
+    padding: 14px 18px;
+  }
+
+  .tool-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .tool-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .tool-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    padding: 2px 8px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    margin-top: 6px;
+    display: inline-block;
+  }
+
+  /* ── MINDMAP-STYLE TOPIC HEADER ── */
+  .topic-row {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+
+  .topic-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .2em;
+    color: var(--red);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .topic-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border), transparent);
+  }
+
+  /* ── WIDE CARD ── */
+  .wide-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 28px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .wide-card-accent {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+
+  .accent-red    { background: var(--red); }
+  .accent-amber  { background: var(--amber); }
+  .accent-green  { background: var(--green); }
+  .accent-blue   { background: var(--blue); }
+  .accent-purple { background: var(--purple); }
+
+  .wide-card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .wide-card-body {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  /* ── CERT/RESOURCE ROW ── */
+  .cert-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .cert-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 22px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    transition: border-color .2s;
+  }
+
+  .cert-card:hover { border-color: var(--subtle); }
+
+  .cert-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .cert-badge-red    { background: rgba(232,25,44,.12); }
+  .cert-badge-amber  { background: rgba(245,158,11,.10); }
+  .cert-badge-blue   { background: rgba(59,130,246,.10); }
+  .cert-badge-green  { background: rgba(34,197,94,.10); }
+
+  .cert-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+
+  .cert-sub {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .cert-level {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .1em;
+    padding: 2px 8px;
+    border-radius: 2px;
+    display: inline-block;
+    margin-top: 6px;
+  }
+
+  /* ── ETHICS BLOCK ── */
+  .ethics-block {
+    background: rgba(232,25,44,.05);
+    border: 1px solid rgba(232,25,44,.2);
+    border-radius: 4px;
+    padding: 32px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 20px;
+    align-items: flex-start;
+    margin-bottom: 60px;
+  }
+
+  .ethics-icon {
+    font-size: 32px;
+    line-height: 1;
+  }
+
+  .ethics-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #fb7185;
+    margin-bottom: 8px;
+  }
+
+  .ethics-body {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* ── PROGRESS INDICATOR ── */
+  .progress-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 14px;
+  }
+
+  .progress-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    width: 90px;
+    flex-shrink: 0;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+  }
+
+  .progress-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ── SECTION DIVIDER ── */
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 24px 0 36px;
+  }
+
+  .section-divider-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .section-divider-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: .2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 48px 24px;
+    text-align: center;
+  }
+
+  .footer-brand {
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -.02em;
+    margin-bottom: 6px;
+  }
+
+  .footer-brand span { color: var(--red); }
+
+  .footer-made {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: .15em;
+    margin-top: 20px;
+  }
+
+  .footer-made strong {
+    color: var(--red);
+    font-size: 13px;
+    letter-spacing: .05em;
+  }
+
+  .footer-line {
+    width: 48px;
+    height: 1px;
+    background: var(--red);
+    margin: 18px auto;
+    opacity: .4;
+  }
+
+  .footer-note {
+    font-size: 12px;
+    color: var(--muted);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 640px) {
+    .phase-header { flex-direction: column; gap: 8px; }
+    .phase-number { font-size: 36px; }
+    .split-card-cols { grid-template-columns: 1fr; }
+    .split-card-col + .split-card-col { border-left: none; border-top: 1px solid var(--border); }
+    .ethics-block { grid-template-columns: 1fr; }
+  }
+
+  /* ── UTIL ── */
+  .mt-4  { margin-top: 4px; }
+  .mt-8  { margin-top: 8px; }
+  .mt-16 { margin-top: 16px; }
+  .mt-24 { margin-top: 24px; }
+  .mt-32 { margin-top: 32px; }
+  .mb-8  { margin-bottom: 8px; }
+  .mb-16 { margin-bottom: 16px; }
+  .mb-24 { margin-bottom: 24px; }
+  .mb-32 { margin-bottom: 32px; }
+  .gap-row { display: flex; flex-direction: column; gap: 20px; }
+  .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); }
+  code { font-family: 'JetBrains Mono', monospace; font-size: 12px; background: rgba(255,255,255,.05); padding: 2px 6px; border-radius: 2px; color: #a8b8d8; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════ HERO ══════════════════════════════ -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+
+  <div class="brand-tag">⚔ Cyber Assassins</div>
+
+  <h1>Red<span>Team</span><br>Roadmap</h1>
+
+  <p class="hero-sub">
+    <strong>[ OFFENSIVE SECURITY ]</strong> &nbsp;·&nbsp; Basic → Advanced &nbsp;·&nbsp; 2024 Edition
+  </p>
+
+  <div class="hero-badges">
+    <span class="badge badge-red">Penetration Testing</span>
+    <span class="badge badge-amber">Exploit Development</span>
+    <span class="badge badge-green">OSINT & Recon</span>
+    <span class="badge badge-blue">Active Directory</span>
+    <span class="badge badge-purple">Malware Dev</span>
+    <span class="badge badge-red">Social Engineering</span>
+    <span class="badge badge-amber">Cloud Attacks</span>
+    <span class="badge badge-green">Web App Hacking</span>
+  </div>
+
+  <div class="scroll-hint">SCROLL TO BEGIN</div>
+</section>
+
+<!-- ══════════════════════════════ STICKY NAV ══════════════════════════════ -->
+<nav class="toc-strip">
+  <div class="toc-inner">
+    <a class="toc-item" href="#phase0"><span class="toc-dot"></span>Mindset</a>
+    <a class="toc-item" href="#phase1"><span class="toc-dot"></span>Foundations</a>
+    <a class="toc-item" href="#phase2"><span class="toc-dot"></span>Core Skills</a>
+    <a class="toc-item" href="#phase3"><span class="toc-dot"></span>Web Attacks</a>
+    <a class="toc-item" href="#phase4"><span class="toc-dot"></span>Network Ops</a>
+    <a class="toc-item" href="#phase5"><span class="toc-dot"></span>Active Dir</a>
+    <a class="toc-item" href="#phase6"><span class="toc-dot"></span>Exploitation</a>
+    <a class="toc-item" href="#phase7"><span class="toc-dot"></span>Malware / AV Bypass</a>
+    <a class="toc-item" href="#phase8"><span class="toc-dot"></span>Cloud</a>
+    <a class="toc-item" href="#phase9"><span class="toc-dot"></span>Social Eng.</a>
+    <a class="toc-item" href="#phase10"><span class="toc-dot"></span>Physical</a>
+    <a class="toc-item" href="#phase11"><span class="toc-dot"></span>Reporting</a>
+    <a class="toc-item" href="#certs"><span class="toc-dot"></span>Certs</a>
+    <a class="toc-item" href="#labs"><span class="toc-dot"></span>Labs</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════ MAIN CONTENT ══════════════════════════════ -->
+<main>
+
+<!-- ─── PHASE 0 — MINDSET & LEGAL ─── -->
+<section id="phase0" class="phase">
+<div class="container">
+
+  <div class="ethics-block">
+    <div class="ethics-icon">⚖️</div>
+    <div>
+      <div class="ethics-title">Legal & Ethical Obligation — Read Before Everything</div>
+      <div class="ethics-body">
+        Red teaming is only legal with explicit written authorization. Unauthorized access is a criminal offence under laws like the CFAA (US), Computer Misuse Act (UK), and IT Act (India). Always operate inside the defined scope. Obtain signed Rules of Engagement (ROE) before any engagement. This roadmap is for authorized security professionals and learners using legal lab environments.
+      </div>
+    </div>
+  </div>
+
+  <div class="phase-header">
+    <div class="phase-number">00</div>
+    <div class="phase-meta">
+      <div class="phase-eyebrow">Before You Begin</div>
+      <div class="phase-title">Mindset, Methodology<br>& Core Concepts</div>
+      <div class="phase-desc">Red teaming isn't just running tools — it's a disciplined adversarial thinking process. Understand how attackers operate, how defenders think, and how to bridge both worlds.</div>
+      <div class="phase-duration">⏱ 1–2 weeks</div>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card">
+      <span class="card-icon">🧠</span>
+      <div class="card-title">Attacker Mindset</div>
+      <div class="card-body">Think like an adversary. Enumerate everything. Trust nothing. Look for what wasn't intended, not just what's broken.</div>
+      <ul class="checklist mt-16">
+        <li>Understand attacker motivations (financial, espionage, hacktivism)</li>
+        <li>Think in attack chains, not isolated vulnerabilities</li>
+        <li>Question every assumption about "secure by default"</li>
+        <li>Learn to pivot from one finding to the next</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-amber">
+      <span class="card-icon">🎯</span>
+      <div class="card-title">Engagement Types</div>
+      <div class="card-body">Different engagements require different approaches. Know what you're hired to do before starting.</div>
+      <ul class="checklist check-amber mt-16">
+        <li><strong>Black Box</strong> — No prior info (simulates real attacker)</li>
+        <li><strong>Grey Box</strong> — Partial info (credentials, architecture docs)</li>
+        <li><strong>White Box</strong> — Full info (code, configs, creds)</li>
+        <li><strong>Purple Team</strong> — Collaborative with defenders</li>
+        <li><strong>Assumed Breach</strong> — Start inside perimeter</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-blue">
+      <span class="card-icon">📋</span>
+      <div class="card-title">Frameworks to Know</div>
+      <div class="card-body">Frameworks give structure to campaigns and help map techniques to real-world threat intelligence.</div>
+      <ul class="checklist check-blue mt-16">
+        <li><strong>MITRE ATT&CK</strong> — Tactics, Techniques, Procedures (TTPs)</li>
+        <li><strong>Cyber Kill Chain</strong> — Lockheed Martin's 7-stage model</li>
+        <li><strong>PTES</strong> — Penetration Testing Execution Standard</li>
+        <li><strong>OWASP Testing Guide</strong> — Web app methodology</li>
+        <li><strong>NIST CSF</strong> — Understand what defenders use</li>
+        <li><strong>TIBER-EU</strong> — Threat Intelligence-Based Red Teaming</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-green">
+      <span class="card-icon">📝</span>
+      <div class="card-title">Rules of Engagement (ROE)</div>
+      <div class="card-body">The legal backbone of every engagement. Never skip this step.</div>
+      <ul class="checklist check-green mt-16">
+        <li>Scope definition — what IPs/domains/apps are in scope</li>
+        <li>Out-of-scope systems and forbidden actions</li>
+        <li>Emergency contact list and escalation path</li>
+        <li>Allowed and disallowed techniques</li>
+        <li>Timeline, work hours, communication channels</li>
+        <li>Data handling and confidentiality clauses</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ─── PHASE 1 — FOUNDATIONS ─── -->
+<section id="phase1" class="phase">
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-number">01</div>
+    <div class="phase-meta">
+      <div class="phase-eyebrow">Phase 1 — Foundations</div>
+      <div class="phase-title">Networking, OS &<br>Programming Basics</div>
+      <div class="phase-desc">Everything in offensive security builds on top of these fundamentals. Weak foundations create weak attackers. Invest serious time here — it pays compound interest forever.</div>
+      <div class="phase-duration">⏱ 4–8 weeks</div>
+    </div>
+  </div>
+
+  <div class="topic-label">Networking Fundamentals</div>
+  <div class="card-grid mb-32">
+    <div class="split-card">
+      <div class="split-card-head">
+        <span class="split-card-head-icon">🌐</span>
+        <div>
+          <div class="split-card-head-title">TCP/IP & Protocols</div>
+          <div class="split-card-head-sub">THEORY 70% · PRACTICAL 30%</div>
+        </div>
+      </div>
+      <div class="split-card-cols">
+        <div class="split-card-col">
+          <div class="col-label col-label-theory">Theory</div>
+          <ul class="checklist">
+            <li>OSI & TCP/IP model (every layer)</li>
+            <li>IP addressing, subnetting, CIDR</li>
+            <li>TCP 3-way handshake, flags</li>
+            <li>UDP vs TCP behavior</li>
+            <li>DNS resolution chain</li>
+            <li>HTTP/S, FTP, SSH, SMTP, SNMP</li>
+            <li>ARP, DHCP, ICMP behavior</li>
+          </ul>
+        </div>
+        <div class="split-card-col">
+          <div class="col-label col-label-practical">Practical</div>
+          <ul class="checklist check-green">
+            <li>Analyze pcap files in Wireshark</li>
+            <li>Build subnets, calculate broadcast ranges</li>
+            <li>Trace DNS lookups with <code>dig</code>, <code>nslookup</code></li>
+            <li>Intercept HTTP with Burp Suite</li>
+            <li>Set up a home lab with pfSense</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="split-card">
+      <div class="split-card-head">
+        <span class="split-card-head-icon">🔒</span>
+        <div>
+          <div class="split-card-head-title">Cryptography Concepts</div>
+          <div class="split-card-head-sub">THEORY 60% · PRACTICAL 40%</div>
+        </div>
+      </div>
+      <div class="split-card-cols">
+        <div class="split-card-col">
+          <div class="col-label col-label-theory">Theory</div>
+          <ul class="checklist">
+            <li>Symmetric vs asymmetric encryption</li>
+            <li>AES, RSA, ECC, ChaCha20</li>
+            <li>Hashing: MD5, SHA family, bcrypt</li>
+            <li>PKI, certificates, CAs, trust chains</li>
+            <li>TLS/SSL handshake process</li>
+          </ul>
+        </div>
+        <div class="split-card-col">
+          <div class="col-label col-label-practical">Practical</div>
+          <ul class="checklist check-green">
+            <li>Crack hashes with Hashcat</li>
+            <li>Inspect TLS with <code>openssl s_client</code></li>
+            <li>Generate and sign certificates</li>
+            <li>Identify weak ciphers in SSL scans</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic-label">Operating System Mastery</div>
+  <div class="card-grid mb-32">
+    <div class="card">
+      <span class="card-icon">🐧</span>
+      <div class="card-title">Linux Internals</div>
+      <div class="card-body">The majority of red team operations happen on or through Linux.</div>
+      <ul class="checklist mt-16">
+        <li>Filesystem hierarchy, permissions, special bits (SUID/SGID)</li>
+        <li>Process management, signals, <code>/proc</code>, <code>/sys</code></li>
+        <li>User/group model, sudo, PAM</li>
+        <li>systemd, init, service management</li>
+        <li>Shell scripting: bash loops, conditionals, pipes</li>
+        <li>Cron, at, background jobs</li>
+        <li>Networking: <code>ip</code>, <code>ss</code>, <code>iptables</code>, <code>netfilter</code></li>
+        <li>Package managers, compilation from source</li>
+        <li><strong>Kali Linux</strong> as primary attack platform</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-blue">
+      <span class="card-icon">🪟</span>
+      <div class="card-title">Windows Internals</div>
+      <div class="card-body">Most enterprise targets run Windows. Deep understanding is non-negotiable.</div>
+      <ul class="checklist check-blue mt-16">
+        <li>Registry structure, hives, keys</li>
+        <li>Windows access tokens, privileges, SIDs</li>
+        <li>LSASS, SAM, NTLM, Kerberos authentication</li>
+        <li>Windows services, scheduled tasks</li>
+        <li>PowerShell and CMD for attack automation</li>
+        <li>Windows Defender, AMSI, ETW</li>
+        <li>Event logs and log sources (Security, System)</li>
+        <li>Windows API, DLLs, PE file format</li>
+        <li>COM objects, WMI, RPC</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-amber">
+      <span class="card-icon">💻</span>
+      <div class="card-title">Programming for Red Teamers</div>
+      <div class="card-body">You need to read, write, and modify code. Tools break. Build your own.</div>
+      <ul class="checklist check-amber mt-16">
+        <li><strong>Python</strong> — automation, exploit writing, tool dev (primary)</li>
+        <li><strong>Bash</strong> — quick scripting, one-liners</li>
+        <li><strong>PowerShell</strong> — Windows post-exploitation automation</li>
+        <li><strong>C / C++</strong> — shellcode, exploits, malware</li>
+        <li><strong>C#</strong> — .NET tooling, offensive BOFs</li>
+        <li><strong>Assembly (x86/x64)</strong> — shellcode, understand exploits</li>
+        <li>Regex, JSON/XML parsing, HTTP libraries</li>
+        <li>Reading and modifying PoC exploit code</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="topic-label">Virtualization & Lab Setup</div>
+  <div class="card-grid">
+    <div class="card">
+      <span class="card-icon">🔧</span>
+      <div class="card-title">Home Lab Requirements</div>
+      <div class="card-body">Practice everything legally and safely in your own lab. Minimum investment, maximum learning.</div>
+      <ul class="checklist mt-16">
+        <li>Hypervisor: VMware Workstation or VirtualBox</li>
+        <li>Attacker: Kali Linux, Parrot OS</li>
+        <li>Targets: Windows Server 2019/2022, Windows 10/11</li>
+        <li>Targets: Ubuntu Server, Metasploitable 2/3, DVWA</li>
+        <li>Network: pfSense for segmentation practice</li>
+        <li>Vulnerable AD lab: Vulnerable-AD, Game of AD</li>
+        <li>Docker for quick CTF environments</li>
+      </ul>
+    </div>
+    <div class="card card-accent-green">
+      <span class="card-icon">🌍</span>
+      <div class="card-title">Online Practice Platforms</div>
+      <div class="card-body">Start here if building a local lab is too resource-intensive.</div>
+      <ul class="checklist check-green mt-16">
+        <li><strong>HackTheBox</strong> — Best for real-world simulation</li>
+        <li><strong>TryHackMe</strong> — Guided learning paths</li>
+        <li><strong>PentesterLab</strong> — Web app focus</li>
+        <li><strong>VulnHub</strong> — Downloadable VMs</li>
+        <li><strong>PortSwigger Web Academy</strong> — Free web labs</li>
+        <li><strong>PicoCTF / CTFtime</strong> — CTF competitions</li>
+        <li><strong>Proving Grounds</strong> — OSCP prep</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ─── PHASE 2 — RECON & OSINT ─── -->
+<section id="phase2" class="phase">
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-number">02</div>
+    <div class="phase-meta">
+      <div class="phase-eyebrow">Phase 2 — Reconnaissance</div>
+      <div class="phase-title">OSINT, Scanning &<br>Attack Surface Mapping</div>
+      <div class="phase-desc">The more you know before you attack, the less noise you make. Recon is 40% of a successful red team engagement. Most attackers are caught because they skipped this phase.</div>
+      <div class="phase-duration">⏱ 3–5 weeks</div>
+    </div>
+  </div>
+
+  <div class="topic-label">Passive Reconnaissance — OSINT</div>
+  <div class="card-grid mb-32">
+    <div class="card">
+      <span class="card-icon">🔍</span>
+      <div class="card-title">Open Source Intelligence</div>
+      <div class="card-body">Gather maximum intel before touching a single system.</div>
+      <ul class="checklist mt-16">
+        <li>Google Dorks — <code>site:, filetype:, inurl:, intitle:</code></li>
+        <li>Shodan, Censys, ZoomEye for internet-exposed assets</li>
+        <li>WHOIS, RDAP, IP geolocation</li>
+        <li>Certificate transparency (crt.sh)</li>
+        <li>LinkedIn, GitHub, Pastebin for employee/credential intel</li>
+        <li>Wayback Machine for old content</li>
+        <li>Breach databases (HaveIBeenPwned, dehashed)</li>
+        <li>Job postings — reveal tech stack</li>
+        <li>theHarvester, Maltego, Recon-ng, SpiderFoot</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-amber">
+      <span class="card-icon">🗺️</span>
+      <div class="card-title">DNS & Subdomain Enumeration</div>
+      <div class="card-body">Every subdomain is a potential attack surface. Map every single one.</div>
+      <ul class="checklist check-amber mt-16">
+        <li>Subdomain brute-forcing: Amass, Subfinder, Assetfinder</li>
+        <li>DNS zone transfer attempts (<code>dig axfr</code>)</li>
+        <li>Reverse DNS lookups, PTR records</li>
+        <li>Virtual host discovery</li>
+        <li>DNS history: SecurityTrails, PassiveDNS</li>
+        <li>cloud asset discovery (S3 buckets, Azure blobs)</li>
+        <li>Tools: MassDNS, dnsx, puredns</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="topic-label">Active Reconnaissance — Scanning</div>
+  <div class="card-grid mb-32">
+    <div class="card">
+      <span class="card-icon">📡</span>
+      <div class="card-title">Network Scanning</div>
+      <div class="card-body">Map live hosts, open ports, running services, and OS fingerprints — carefully and quietly.</div>
+      <ul class="checklist mt-16">
+        <li>Nmap — SYN scan, UDP scan, version detection (<code>-sV</code>), OS detect (<code>-O</code>)</li>
+        <li>Nmap scripting engine (NSE) — <code>--script</code></li>
+        <li>Masscan for high-speed large-scale scanning</li>
+        <li>Netdiscover, ARP-scan for local networks</li>
+        <li>Service fingerprinting — banner grabbing</li>
+        <li>SNMP enumeration, LDAP enumeration</li>
+        <li>Firewall / IDS evasion techniques in scans</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-blue">
+      <span class="card-icon">🕸️</span>
+      <div class="card-title">Web Application Fingerprinting</div>
+      <div class="card-body">Identify every component, version, and technology before attacking.</div>
+      <ul class="checklist check-blue mt-16">
+        <li>WhatWeb, Wappalyzer — tech stack detection</li>
+        <li>Gobuster / Feroxbuster — directory & file brute force</li>
+        <li>Nikto — quick web vulnerability scan</li>
+        <li>CMS detection: CMSeek, WPScan, Droopescan</li>
+        <li>API endpoint discovery</li>
+        <li>HTTP header analysis, cookies, source code review</li>
+        <li>JavaScript analysis for endpoints and secrets</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-green">
+      <span class="card-icon">👤</span>
+      <div class="card-title">People OSINT</div>
+      <div class="card-body">Humans are always the softest target. Map your targets.</div>
+      <ul class="checklist check-green mt-16">
+        <li>Username enumeration across platforms (Sherlock, WhatsMyName)</li>
+        <li>Email format detection and verification</li>
+        <li>Reverse image search (TinEye, Yandex)</li>
+        <li>Social media footprint analysis</li>
+        <li>Phone number OSINT (Truecaller, numverify)</li>
+        <li>Identifying key personnel for spear phishing</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="topic-label">Reconnaissance Tools Arsenal</div>
+  <div class="tools-section">
+    <div class="tools-section-head">
+      <span>🧰</span>
+      <div class="tools-section-title">Must-Practice Recon Tools</div>
+    </div>
+    <div class="tools-grid">
+      <div class="tool-cell"><div class="tool-name">Nmap</div><div class="tool-desc">Port scanner, OS detection, service fingerprinting, NSE scripts</div><span class="tool-tag badge-red">Core</span></div>
+      <div class="tool-cell"><div class="tool-name">Amass</div><div class="tool-desc">In-depth attack surface mapping and subdomain enumeration</div><span class="tool-tag badge-amber">Recon</span></div>
+      <div class="tool-cell"><div class="tool-name">theHarvester</div><div class="tool-desc">Email, subdomain, IP, URL gathering from public sources</div><span class="tool-tag badge-amber">Recon</span></div>
+      <div class="tool-cell"><div class="tool-name">Shodan</div><div class="tool-desc">Search engine for internet-connected devices and services</div><span class="tool-tag badge-blue">OSINT</span></div>
+      <div class="tool-cell"><div class="tool-name">Maltego</div><div class="tool-desc">Link analysis and visual intelligence gathering</div><span class="tool-tag badge-blue">OSINT</span></div>
+      <div class="tool-cell"><div class="tool-name">Recon-ng</div><div class="tool-desc">Web reconnaissance framework with modular design</div><span class="tool-tag badge-green">Framework</span></div>
+      <div class="tool-cell"><div class="tool-name">SpiderFoot</div><div class="tool-desc">Automated OSINT gathering — 200+ modules</div><span class="tool-tag badge-green">Auto</span></div>
+      <div class="tool-cell"><div class="tool-name">Gobuster</div><div class="tool-desc">Directory/file, DNS, and vhost brute-forcing</div><span class="tool-tag badge-red">Core</span></div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ─── PHASE 3 — WEB APPLICATION ATTACKS ─── -->
+<section id="phase3" class="phase">
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-number">03</div>
+    <div class="phase-meta">
+      <div class="phase-eyebrow">Phase 3 — Web Application</div>
+      <div class="phase-title">Web App Pentesting<br>& API Attacks</div>
+      <div class="phase-desc">Web applications are the most common attack surface in modern engagements. You must know every OWASP Top 10 vulnerability in your sleep — both theoretically and practically.</div>
+      <div class="phase-duration">⏱ 6–10 weeks</div>
+    </div>
+  </div>
+
+  <div class="card-grid mb-32">
+
+    <div class="split-card">
+      <div class="split-card-head"><span class="split-card-head-icon">💉</span>
+        <div><div class="split-card-head-title">SQL Injection</div><div class="split-card-head-sub">THEORY 30% · PRACTICAL 70%</div></div>
+      </div>
+      <div class="split-card-cols">
+        <div class="split-card-col">
+          <div class="col-label col-label-theory">Theory</div>
+          <ul class="checklist">
+            <li>Union-based, blind, error-based, time-based</li>
+            <li>In-band vs out-of-band SQLi</li>
+            <li>Second-order injection</li>
+            <li>NoSQL injection (MongoDB)</li>
+            <li>ORM injection (HQL, JPQL)</li>
+          </ul>
+        </div>
+        <div class="split-card-col">
+          <div class="col-label col-label-practical">Practical</div>
+          <ul class="checklist check-green">
+            <li>Manual exploitation with raw payloads</li>
+            <li>SQLMap automation and tamper scripts</li>
+            <li>Data exfiltration, OS command execution</li>
+            <li>WAF bypass techniques</li>
+            <li>PortSwigger SQLi labs (all 18)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="split-card">
+      <div class="split-card-head"><span class="split-card-head-icon">🔐</span>
+        <div><div class="split-card-head-title">Authentication & Session</div><div class="split-card-head-sub">THEORY 40% · PRACTICAL 60%</div></div>
+      </div>
+      <div class="split-card-cols">
+        <div class="split-card-col">
+          <div class="col-label col-label-theory">Theory</div>
+          <ul class="checklist">
+            <li>Broken authentication patterns</li>
+            <li>JWT vulnerabilities (none alg, secret cracking)</li>
+            <li>OAuth 2.0 attack flows</li>
+            <li>Session fixation and hijacking</li>
+            <li>CSRF mechanics and bypass</li>
+          </ul>
+        </div>
+        <div class="split-card-col">
+          <div class="col-label col-label-practical">Practical</div>
+          <ul class="checklist check-green">
+            <li>Exploit JWT with jwt_tool</li>
+            <li>OAuth redirect_uri manipulation</li>
+            <li>Password brute force with Hydra, Burp</li>
+            <li>MFA bypass techniques</li>
+            <li>Session token analysis</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="split-card">
+      <div class="split-card-head"><span class="split-card-head-icon">📜</span>
+        <div><div class="split-card-head-title">XSS — Cross-Site Scripting</div><div class="split-card-head-sub">THEORY 30% · PRACTICAL 70%</div></div>
+      </div>
+      <div class="split-card-cols">
+        <div class="split-card-col">
+          <div class="col-label col-label-theory">Theory</div>
+          <ul class="checklist">
+            <li>Reflected, stored, DOM-based XSS</li>
+            <li>XSS to account takeover chain</li>
+            <li>Content Security Policy (CSP) bypass</li>
+            <li>Mutation XSS (mXSS)</li>
+            <li>XSS in HTML, JS, attribute, CSS contexts</li>
+          </ul>
+        </div>
+        <div class="split-card-col">
+          <div class="col-label col-label-practical">Practical</div>
+          <ul class="checklist check-green">
+            <li>Build XSS cookie stealer payloads</li>
+            <li>DOM clobbering exploitation</li>
+            <li>CSP bypass with JSONP, dangling markup</li>
+            <li>XSS Hunter for blind XSS</li>
+            <li>Dalfox for automated XSS scanning</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="split-card">
+      <div class="split-card-head"><span class="split-card-head-icon">🌐</span>
+        <div><div class="split-card-head-title">SSRF & XXE</div><div class="split-card-head-sub">THEORY 40% · PRACTICAL 60%</div></div>
+      </div>
+      <div class="split-card-cols">
+        <div class="split-card-col">
+          <div class="col-label col-label-theory">Theory</div>
+          <ul class="checklist">
+            <li>SSRF to internal service access</li>
+            <li>Blind SSRF detection and exploitation</li>
+            <li>SSRF to cloud metadata (AWS IMDSv1)</li>
+            <li>XXE to file read, SSRF, RCE</li>
+            <li>Blind XXE with out-of-band exfil</li>
+          </ul>
+        </div>
+        <div class="split-card-col">
+          <div class="col-label col-label-practical">Practical</div>
+          <ul class="checklist check-green">
+            <li>Access AWS metadata via SSRF</li>
+            <li>Port-scan internal network via SSRF</li>
+            <li>XXE with DTD injection</li>
+            <li>PDF/image SSRF via URL parsers</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="split-card">
+      <div class="split-card-head"><span class="split-card-head-icon">🔓</span>
+        <div><div class="split-card-head-title">IDOR & Access Control</div><div class="split-card-head-sub">THEORY 35% · PRACTICAL 65%</div></div>
+      </div>
+      <div class="split-card-cols">
+        <div class="split-card-col">
+          <div class="col-label col-label-theory">Theory</div>
+          <ul class="checklist">
+            <li>Horizontal vs vertical privilege escalation</li>
+            <li>IDOR in GUIDs, hash IDs, indirect refs</li>
+            <li>Function-level access control flaws</li>
+            <li>Mass assignment vulnerabilities</li>
+          </ul>
+        </div>
+        <div class="split-card-col">
+          <div class="col-label col-label-practical">Practical</div>
+          <ul class="checklist check-green">
+            <li>Enumerate object IDs in Burp repeater</li>
+            <li>Test all HTTP methods on endpoints</li>
+            <li>Forced browsing to admin panels</li>
+            <li>Parameter tampering in requests</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="split-card">
+      <div class="split-card-head"><span class="split-card-head-icon">🧨</span>
+        <div><div class="split-card-head-title">Deserialization & Template Injection</div><div class="split-card-head-sub">THEORY 50% · PRACTICAL 50%</div></div>
+      </div>
+      <div class="split-card-cols">
+        <div class="split-card-col">
+          <div class="col-label col-label-theory">Theory</div>
+          <ul class="checklist">
+            <li>Java, PHP, Python deserialization</li>
+            <li>Gadget chains — ysoserial</li>
+            <li>SSTI in Jinja2, Twig, Freemarker, Pebble</li>
+            <li>Template context escaping techniques</li>
+          </ul>
+        </div>
+        <div class="split-card-col">
+          <div class="col-label col-label-practical">Practical</div>
+          <ul class="checklist check-green">
+            <li>Exploit Java deserialization with ysoserial</li>
+            <li>SSTI to RCE in Flask/Jinja2</li>
+            <li>PHP object injection chain building</li>
+            <li>Tplmap for automated SSTI detection</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="topic-label">Web App Tools Arsenal</div>
+  <div class="tools-section">
+    <div class="tools-section-head"><span>🧰</span><div class="tools-section-title">Must-Practice Web App Tools</div></div>
+    <div class="tools-grid">
+      <div class="tool-cell"><div class="tool-name">Burp Suite Pro</div><div class="tool-desc">The definitive web app testing platform — proxy, scanner, intruder, repeater</div><span class="tool-tag badge-red">Core</span></div>
+      <div class="tool-cell"><div class="tool-name">SQLMap</div><div class="tool-desc">Automated SQL injection detection and exploitation</div><span class="tool-tag badge-red">Core</span></div>
+      <div class="tool-cell"><div class="tool-name">Nikto</div><div class="tool-desc">Web server misconfiguration and vulnerability scanner</div><span class="tool-tag badge-amber">Scanner</span></div>
+      <div class="tool-cell"><div class="tool-name">FFUF</div><div class="tool-desc">Fast web fuzzer for directories, params, virtual hosts</div><span class="tool-tag badge-amber">Fuzzing</span></div>
+      <div class="tool-cell"><div class="tool-name">Wfuzz</div><div class="tool-desc">Web application fuzzer with filter/match capabilities</div><span class="tool-tag badge-amber">Fuzzing</span></div>
+      <div class="tool-cell"><div class="tool-name">XSStrike</div><div class="tool-desc">XSS detection with context-aware payload generation</div><span class="tool-tag badge-blue">XSS</span></div>
+      <div class="tool-cell"><div class="tool-name">Nuclei</div><div class="tool-desc">Template-based vulnerability scanner — thousands of templates</div><span class="tool-tag badge-green">Auto</span></div>
+      <div class="tool-cell"><div class="tool-name">jwt_tool</div><div class="tool-desc">JWT testing, exploitation, and tampering toolkit</div><span class="tool-tag badge-purple">Auth</span></div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ─── PHASE 4 — NETWORK OPERATIONS ─── -->
+<section id="phase4" class="phase">
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-number">04</div>
+    <div class="phase-meta">
+      <div class="phase-eyebrow">Phase 4 — Network Operations</div>
+      <div class="phase-title">Network Pentesting &<br>Internal Operations</div>
+      <div class="phase-desc">Enterprise networks are complex ecosystems. Once inside the perimeter, your ability to move laterally and escalate privileges determines the depth of the engagement.</div>
+      <div class="phase-duration">⏱ 5–8 weeks</div>
+    </div>
+  </div>
+
+  <div class="card-grid mb-32">
+    <div class="card">
+      <span class="card-icon">🕵️</span>
+      <div class="card-title">Network Sniffing & MitM</div>
+      <ul class="checklist mt-16">
+        <li>ARP poisoning / ARP spoofing</li>
+        <li>DNS spoofing and DNS poisoning</li>
+        <li>LLMNR/NBT-NS poisoning with Responder</li>
+        <li>SSL stripping with MITMf, Bettercap</li>
+        <li>802.1Q VLAN hopping attacks</li>
+        <li>DHCP starvation and rogue DHCP</li>
+        <li>Wireshark deep packet inspection</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-amber">
+      <span class="card-icon">🔀</span>
+      <div class="card-title">Pivoting & Tunneling</div>
+      <ul class="checklist check-amber mt-16">
+        <li>SSH port forwarding (local, remote, dynamic)</li>
+        <li>SOCKS5 proxying through compromised hosts</li>
+        <li>Chisel, ligolo-ng for fast pivoting</li>
+        <li>ProxyChains configuration</li>
+        <li>DNS tunneling with dnscat2, iodine</li>
+        <li>HTTP tunneling through restrictive firewalls</li>
+        <li>Double pivot — multi-hop lateral movement</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-blue">
+      <span class="card-icon">🔑</span>
+      <div class="card-title">Credential Attacks</div>
+      <ul class="checklist check-blue mt-16">
+        <li>Password spraying vs brute force — when to use each</li>
+        <li>NTLM relay attacks — ntlmrelayx</li>
+        <li>Pass-the-Hash (PtH) attacks</li>
+        <li>Pass-the-Ticket (Kerberos tickets)</li>
+        <li>Hash cracking: Hashcat with rule files</li>
+        <li>Credential stuffing from leaked databases</li>
+        <li>Default credential attacks on services</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-green">
+      <span class="card-icon">📦</span>
+      <div class="card-title">Service-Specific Attacks</div>
+      <ul class="checklist check-green mt-16">
+        <li>SMB: EternalBlue, SMBGhost, NULL sessions</li>
+        <li>RDP: BlueKeep, credential brute-force</li>
+        <li>FTP: anonymous login, bounce attacks</li>
+        <li>SSH: key pair attacks, weak algorithm exploitation</li>
+        <li>SMTP: open relay, user enumeration</li>
+        <li>SNMP: community string brute force, MIB walking</li>
+        <li>Redis, MongoDB unauthenticated access</li>
+        <li>VPN client vulnerabilities</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="topic-label">Network Tools Arsenal</div>
+  <div class="tools-section">
+    <div class="tools-section-head"><span>🧰</span><div class="tools-section-title">Core Network Attack Tools</div></div>
+    <div class="tools-grid">
+      <div class="tool-cell"><div class="tool-name">Metasploit</div><div class="tool-desc">Exploitation framework — modules, payloads, post-exploitation</div><span class="tool-tag badge-red">Core</span></div>
+      <div class="tool-cell"><div class="tool-name">Responder</div><div class="tool-desc">LLMNR/NBT-NS/MDNS poisoner for credential capture</div><span class="tool-tag badge-red">Core</span></div>
+      <div class="tool-cell"><div class="tool-name">Bettercap</div><div class="tool-desc">Network attacks: ARP, DNS, BLE, WiFi, HTTP proxy</div><span class="tool-tag badge-amber">Network</span></div>
+      <div class="tool-cell"><div class="tool-name">Impacket</div><div class="tool-desc">Python library for SMB, NTLM, Kerberos protocol attacks</div><span class="tool-tag badge-red">Core</span></div>
+      <div class="tool-cell"><div class="tool-name">CrackMapExec</div><div class="tool-desc">Swiss army knife for Windows/AD network pentesting</div><span class="tool-tag badge-red">Core</span></div>
+      <div class="tool-cell"><div class="tool-name">Ligolo-ng</div><div class="tool-desc">Advanced tunneling/pivoting with TUN interface</div><span class="tool-tag badge-blue">Pivot</span></div>
+      <div class="tool-cell"><div class="tool-name">Chisel</div><div class="tool-desc">Fast TCP/UDP tunnel over HTTP with SSH encryption</div><span class="tool-tag badge-blue">Pivot</span></div>
+      <div class="tool-cell"><div class="tool-name">Wireshark</div><div class="tool-desc">Packet capture and protocol analysis</div><span class="tool-tag badge-green">Analysis</span></div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ─── PHASE 5 — ACTIVE DIRECTORY ─── -->
+<section id="phase5" class="phase">
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-number">05</div>
+    <div class="phase-meta">
+      <div class="phase-eyebrow">Phase 5 — Active Directory</div>
+      <div class="phase-title">Active Directory<br>Attack & Domination</div>
+      <div class="phase-desc">Owning Active Directory means owning the enterprise. AD attacks are the crown jewel of red teaming. Kerberoasting, Golden Tickets, DCSync — these are your final weapons. Study AD as deeply as anything in this roadmap.</div>
+      <div class="phase-duration">⏱ 8–12 weeks — highest priority</div>
+    </div>
+  </div>
+
+  <div class="wide-card mb-24">
+    <div class="wide-card-accent accent-red"></div>
+    <div class="wide-card-title">AD Fundamentals You Must Master First</div>
+    <div class="wide-card-body">Domain controllers, trust relationships, Kerberos authentication flow (AS-REQ/AS-REP/TGT/TGS), NTLM vs Kerberos, LDAP structure, Group Policy Objects (GPOs), Organizational Units (OUs), ACLs and ACEs, Active Directory replication, forest/domain/tree relationships, SID history, privileged groups (Domain Admins, Enterprise Admins, Schema Admins, Backup Operators, Account Operators).</div>
+  </div>
+
+  <div class="card-grid mb-32">
+    <div class="card">
+      <span class="card-icon">🎫</span>
+      <div class="card-title">Kerberos Attacks</div>
+      <ul class="checklist mt-16">
+        <li><strong>Kerberoasting</strong> — request TGS for SPNs, crack offline</li>
+        <li><strong>AS-REP Roasting</strong> — accounts without pre-auth</li>
+        <li><strong>Golden Ticket</strong> — forge TGT with KRBTGT hash</li>
+        <li><strong>Silver Ticket</strong> — forge TGS for specific service</li>
+        <li><strong>Diamond Ticket</strong> — evade Golden Ticket detection</li>
+        <li><strong>Sapphire Ticket</strong> — impersonate any user</li>
+        <li><strong>Overpass-the-Hash</strong> — use NTLM hash to get Kerberos TGT</li>
+        <li><strong>Pass-the-Ticket</strong> — reuse existing Kerberos tickets</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-amber">
+      <span class="card-icon">🔗</span>
+      <div class="card-title">ACL & Trust Attacks</div>
+      <ul class="checklist check-amber mt-16">
+        <li><strong>DCSync</strong> — replicate domain hashes with DS-Replication-Get-Changes</li>
+        <li><strong>Shadow Credentials</strong> — key credential link abuse</li>
+        <li><strong>Resource-Based Constrained Delegation (RBCD)</strong></li>
+        <li>WriteDACL, GenericAll, GenericWrite, WriteOwner abuse</li>
+        <li>GPO abuse for code execution</li>
+        <li>AdminSDHolder persistence</li>
+        <li>Cross-domain trust exploitation</li>
+        <li>SID history injection</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-blue">
+      <span class="card-icon">🧭</span>
+      <div class="card-title">AD Enumeration</div>
+      <ul class="checklist check-blue mt-16">
+        <li>BloodHound / SharpHound — attack path visualization</li>
+        <li>PowerView — AD enumeration from PowerShell</li>
+        <li>ADExplorer — GUI AD object browser</li>
+        <li>ldapdomaindump — LDAP data extraction</li>
+        <li>Enumerate all privileged groups and members</li>
+        <li>Find delegation configurations</li>
+        <li>Identify Kerberoastable accounts</li>
+        <li>Locate AS-REP-roastable users</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-green">
+      <span class="card-icon">🏃</span>
+      <div class="card-title">Lateral Movement in AD</div>
+      <ul class="checklist check-green mt-16">
+        <li>PsExec, WMIExec, SMBExec, ATExec</li>
+        <li>WinRM / Evil-WinRM for PowerShell remoting</li>
+        <li>DCOM lateral movement</li>
+        <li>Remote service creation</li>
+        <li>Scheduled tasks via AT/schtasks</li>
+        <li>Token impersonation — Incognito, PrintSpoofer</li>
+        <li>Credential collection from LSASS (Mimikatz)</li>
+        <li>DPAPI credential decryption</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-purple">
+      <span class="card-icon">👑</span>
+      <div class="card-title">Domain Persistence</div>
+      <ul class="checklist check-purple mt-16">
+        <li>Golden / Silver / Diamond Tickets for persistent access</li>
+        <li>Skeleton Key implant (Mimikatz)</li>
+        <li>DSRM password backdoor</li>
+        <li>ACL backdoors — giving owned user DCSync rights</li>
+        <li>GPO-based persistence</li>
+        <li>AdminSDHolder ACL manipulation</li>
+        <li>Rogue domain controller (DCShadow)</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="card-icon">🛠️</span>
+      <div class="card-title">AD Tools Arsenal</div>
+      <ul class="checklist mt-16">
+        <li><strong>BloodHound + SharpHound</strong> — attack path mapping</li>
+        <li><strong>Mimikatz</strong> — credential extraction from LSASS</li>
+        <li><strong>Rubeus</strong> — Kerberos ticket manipulation</li>
+        <li><strong>PowerView / PowerSploit</strong> — AD recon</li>
+        <li><strong>Impacket suite</strong> — secretsdump, psexec, etc.</li>
+        <li><strong>CrackMapExec (CME)</strong> — lateral movement automation</li>
+        <li><strong>Evil-WinRM</strong> — WinRM shell</li>
+        <li><strong>Certipy</strong> — AD CS (certificate services) attacks</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wide-card">
+    <div class="wide-card-accent accent-amber"></div>
+    <div class="wide-card-title">AD Certificate Services (AD CS) — ESC1–ESC13</div>
+    <div class="wide-card-body">AD CS is increasingly targeted. Learn all ESC (Escalation) techniques: ESC1 (misconfigured certificate templates), ESC2 (any-purpose template), ESC3 (enrollment agent), ESC4 (vulnerable template ACL), ESC6 (EDITF_ATTRIBUTESUBJECTALTNAME2), ESC8 (NTLM relay to AD CS HTTP endpoint). Tools: Certipy, Certify.</div>
+  </div>
+
+</div>
+</section>
+
+<!-- ─── PHASE 6 — EXPLOITATION ─── -->
+<section id="phase6" class="phase">
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-number">06</div>
+    <div class="phase-meta">
+      <div class="phase-eyebrow">Phase 6 — Exploitation</div>
+      <div class="phase-title">Vulnerability Research &<br>Exploit Development</div>
+      <div class="phase-desc">Understanding how exploits work at a binary level separates good red teamers from elite ones. This phase requires patience and mathematical thinking.</div>
+      <div class="phase-duration">⏱ 10–16 weeks</div>
+    </div>
+  </div>
+
+  <div class="card-grid mb-32">
+    <div class="card">
+      <span class="card-icon">💣</span>
+      <div class="card-title">Buffer Overflow (Stack)</div>
+      <ul class="checklist mt-16">
+        <li>Stack layout, EIP/RIP overwrite fundamentals</li>
+        <li>Finding offset with pattern_create / Mona</li>
+        <li>Controlling EIP and jumping to shellcode</li>
+        <li>Bad character identification</li>
+        <li>JMP ESP / find gadgets</li>
+        <li>SEH (Structured Exception Handler) overwrite</li>
+        <li>Writing shellcode with msfvenom</li>
+        <li>Exploit: vulnserver, brainpan, dostackbufferoverflowgood</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-amber">
+      <span class="card-icon">🛡️</span>
+      <div class="card-title">Modern Exploit Mitigations</div>
+      <ul class="checklist check-amber mt-16">
+        <li><strong>ASLR</strong> — Address Space Layout Randomization bypass</li>
+        <li><strong>DEP / NX</strong> — Data Execution Prevention bypass via ROP</li>
+        <li><strong>Stack Canaries</strong> — leak and bypass techniques</li>
+        <li><strong>RELRO</strong> — Partial vs Full RELRO exploitation impact</li>
+        <li><strong>PIE</strong> — Position Independent Executable bypass</li>
+        <li><strong>SafeSEH</strong> and <strong>SEHOP</strong> bypass</li>
+        <li>Return-Oriented Programming (ROP chains)</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-blue">
+      <span class="card-icon">⛓️</span>
+      <div class="card-title">ROP Chain Development</div>
+      <ul class="checklist check-blue mt-16">
+        <li>ROP gadget identification (ROPgadget, ropper)</li>
+        <li>ret2libc technique — bypass NX/DEP</li>
+        <li>ret2plt, ret2dlresolve</li>
+        <li>ASLR bypass via information leak</li>
+        <li>Building automated ROP chains with pwntools</li>
+        <li>Practice: pwn.college, exploit.education, ropemporium</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-green">
+      <span class="card-icon">🔬</span>
+      <div class="card-title">Reverse Engineering</div>
+      <ul class="checklist check-green mt-16">
+        <li>x86/x64 assembly language reading</li>
+        <li>Ghidra and IDA Pro for static analysis</li>
+        <li>GDB / pwndbg / peda for dynamic analysis</li>
+        <li>OllyDbg / x64dbg for Windows</li>
+        <li>Identifying function prologues, calling conventions</li>
+        <li>Analyzing crackmes and CTF binaries</li>
+        <li>Patching binaries to bypass checks</li>
+        <li>Unpacking packed executables</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-purple">
+      <span class="card-icon">🌐</span>
+      <div class="card-title">CVE Research & Public Exploits</div>
+      <ul class="checklist check-purple mt-16">
+        <li>Reading and understanding CVE advisories</li>
+        <li>Searching ExploitDB, Vulners, NVD</li>
+        <li>Modifying existing PoC for custom targets</li>
+        <li>1-day vulnerability research process</li>
+        <li>Patch diffing to find vulnerabilities</li>
+        <li>Fuzzing basics: AFL, libFuzzer</li>
+        <li>Source code auditing for vulns</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <span class="card-icon">🎯</span>
+      <div class="card-title">Privilege Escalation</div>
+      <ul class="checklist mt-16">
+        <li><strong>Linux PrivEsc:</strong> SUID, sudo misconfig, cron, writable paths, kernel exploits, capabilities, NFS no_root_squash</li>
+        <li><strong>Windows PrivEsc:</strong> AlwaysInstallElevated, unquoted paths, weak service perms, DLL hijacking, token impersonation, PrintSpoofer, JuicyPotato</li>
+        <li>WinPEAS, LinPEAS for automated enumeration</li>
+        <li>PowerUp, BeRoot, PrivescCheck</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ─── PHASE 7 — MALWARE & AV BYPASS ─── -->
+<section id="phase7" class="phase">
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-number">07</div>
+    <div class="phase-meta">
+      <div class="phase-eyebrow">Phase 7 — Malware & AV Evasion</div>
+      <div class="phase-title">Command & Control,<br>Malware Dev & EDR Bypass</div>
+      <div class="phase-desc">Modern red teams must operate against mature EDR/XDR environments. Understanding how to develop custom implants and evade detection is what separates red teamers from script kiddies.</div>
+      <div class="phase-duration">⏱ 8–14 weeks</div>
+    </div>
+  </div>
+
+  <div class="card-grid mb-32">
+    <div class="card">
+      <span class="card-icon">📡</span>
+      <div class="card-title">C2 Frameworks</div>
+      <ul class="checklist mt-16">
+        <li><strong>Cobalt Strike</strong> — industry standard, Beacon, malleable C2</li>
+        <li><strong>Sliver</strong> — modern open-source C2, mTLS, WireGuard</li>
+        <li><strong>Havoc C2</strong> — open-source, demon agent</li>
+        <li><strong>Brute Ratel C4</strong> — commercial, EDR evasion focused</li>
+        <li><strong>Metasploit Meterpreter</strong> — quick use, noisy</li>
+        <li>C2 channel profiles — DNS, HTTPS, SMB named pipes</li>
+        <li>Redirectors, CDN fronting, domain fronting</li>
+        <li>Malleable C2 profiles to blend with traffic</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-red">
+      <span class="card-icon">🦠</span>
+      <div class="card-title">Malware Development</div>
+      <ul class="checklist mt-16">
+        <li>Shellcode injection: CreateRemoteThread, QueueUserAPC</li>
+        <li>Process hollowing and process doppelgänging</li>
+        <li>DLL injection, reflective DLL loading</li>
+        <li>Staged vs stageless payloads</li>
+        <li>Custom loader development in C/C#</li>
+        <li>Direct syscalls — bypassing WinAPI hooks</li>
+        <li>Indirect syscalls — Hell's Gate, Halo's Gate</li>
+        <li>BOF (Beacon Object Files) development</li>
+        <li>Persistence: registry, startup, service, WMI event sub</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-amber">
+      <span class="card-icon">🛡️</span>
+      <div class="card-title">AV/EDR Evasion</div>
+      <ul class="checklist check-amber mt-16">
+        <li>Static evasion: encoding, encryption, obfuscation, packing</li>
+        <li>Dynamic evasion: unhooking ntdll.dll, AMSI patching</li>
+        <li>ETW (Event Tracing for Windows) patching</li>
+        <li>Sandbox evasion: sleep, user interaction checks</li>
+        <li>PE header stomping</li>
+        <li>Bring Your Own Vulnerable Driver (BYOVD)</li>
+        <li>Kernel-level evasion concepts</li>
+        <li>Testing with: VirusTotal, AV-Comparatives (offline testing)</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-blue">
+      <span class="card-icon">📦</span>
+      <div class="card-title">Post-Exploitation</div>
+      <ul class="checklist check-blue mt-16">
+        <li>Situational awareness: whoami, ipconfig, net commands</li>
+        <li>Credential harvesting: LSASS, SAM, DPAPI, browser creds</li>
+        <li>Keylogging, screenshot capture</li>
+        <li>Port forwarding via C2</li>
+        <li>Data staging and exfiltration</li>
+        <li>Living off the Land Binaries (LOLBins)</li>
+        <li>Trusted binary abuse: MSBuild, regsvr32, certutil</li>
+        <li>BloodHound collection for AD path mapping</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ─── PHASE 8 — CLOUD SECURITY ─── -->
+<section id="phase8" class="phase">
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-number">08</div>
+    <div class="phase-meta">
+      <div class="phase-eyebrow">Phase 8 — Cloud Security</div>
+      <div class="phase-title">AWS, Azure & GCP<br>Red Teaming</div>
+      <div class="phase-desc">Cloud environments are now the primary target for APTs and red teams alike. Misconfigured IAM, exposed storage, and metadata services have led to some of the biggest breaches of the last decade.</div>
+      <div class="phase-duration">⏱ 6–10 weeks</div>
+    </div>
+  </div>
+
+  <div class="card-grid mb-32">
+    <div class="card">
+      <span class="card-icon">☁️</span>
+      <div class="card-title">AWS Attacks</div>
+      <ul class="checklist mt-16">
+        <li>IAM privilege escalation (iam:PassRole, iam:CreatePolicyVersion)</li>
+        <li>SSRF to IMDSv1 metadata credential theft</li>
+        <li>S3 bucket enumeration and misconfig exploitation</li>
+        <li>Lambda and API Gateway abuse</li>
+        <li>EC2 user data secrets exposure</li>
+        <li>Secrets Manager and Parameter Store access</li>
+        <li>CloudTrail evasion and log manipulation</li>
+        <li>Tools: Pacu, CloudMapper, ScoutSuite, enumerate-iam</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-blue">
+      <span class="card-icon">🔷</span>
+      <div class="card-title">Azure Attacks</div>
+      <ul class="checklist check-blue mt-16">
+        <li>Azure AD (Entra ID) enumeration and attacks</li>
+        <li>Service Principal abuse, managed identities</li>
+        <li>Azure RBAC privilege escalation</li>
+        <li>Conditional Access bypass techniques</li>
+        <li>Device code phishing for OAuth token theft</li>
+        <li>Azure Key Vault secret extraction</li>
+        <li>Blob storage misconfigurations</li>
+        <li>Tools: ROADtools, AADInternals, MicroBurst, StormSpotter</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-green">
+      <span class="card-icon">🌩️</span>
+      <div class="card-title">GCP Attacks</div>
+      <ul class="checklist check-green mt-16">
+        <li>GCP IAM privilege escalation paths</li>
+        <li>Service account key abuse</li>
+        <li>GCS (Google Cloud Storage) bucket attacks</li>
+        <li>Metadata server exploitation</li>
+        <li>Cloud Functions abuse</li>
+        <li>Tools: GCPBucketBrute, ScoutSuite, Hayat</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-amber">
+      <span class="card-icon">🔧</span>
+      <div class="card-title">Cloud-Agnostic Skills</div>
+      <ul class="checklist check-amber mt-16">
+        <li>Terraform and CloudFormation misconfig review</li>
+        <li>Container escapes: Docker, Kubernetes</li>
+        <li>Kubernetes RBAC exploitation</li>
+        <li>Serverless function injection</li>
+        <li>CI/CD pipeline attacks (GitHub Actions, Jenkins)</li>
+        <li>Infrastructure-as-Code security review</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ─── PHASE 9 — SOCIAL ENGINEERING ─── -->
+<section id="phase9" class="phase">
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-number">09</div>
+    <div class="phase-meta">
+      <div class="phase-eyebrow">Phase 9 — Social Engineering</div>
+      <div class="phase-title">Phishing, Vishing &<br>Human Exploitation</div>
+      <div class="phase-desc">The most technically secure environments still fall to a convincing email or phone call. Social engineering remains the most reliable initial access vector. Every red teamer must be a skilled manipulator of trust.</div>
+      <div class="phase-duration">⏱ 3–5 weeks</div>
+    </div>
+  </div>
+
+  <div class="card-grid mb-32">
+    <div class="card">
+      <span class="card-icon">🎣</span>
+      <div class="card-title">Phishing Operations</div>
+      <ul class="checklist mt-16">
+        <li>Spear phishing — targeted, researched lures</li>
+        <li>Email spoofing — SPF, DKIM, DMARC bypass</li>
+        <li>Evilginx2 — real-time credential and session capture</li>
+        <li>GoPhish — phishing campaign infrastructure</li>
+        <li>HTML smuggling for attachment delivery</li>
+        <li>Macro-enabled documents, LNK payloads, ISO delivery</li>
+        <li>Domain typosquatting and lookalike domains</li>
+        <li>Pretexting — creating believable scenarios</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-amber">
+      <span class="card-icon">📞</span>
+      <div class="card-title">Vishing & Smishing</div>
+      <ul class="checklist check-amber mt-16">
+        <li>Voice phishing pretexting scripts</li>
+        <li>Caller ID spoofing tools</li>
+        <li>SMS phishing (smishing) campaigns</li>
+        <li>Building believable personas and backstories</li>
+        <li>Targeting help desks for credential resets</li>
+        <li>SIM swapping concepts</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-green">
+      <span class="card-icon">🧠</span>
+      <div class="card-title">Influence & Pretext</div>
+      <ul class="checklist check-green mt-16">
+        <li>Cialdini's 6 principles of influence in attacks</li>
+        <li>Authority impersonation (IT support, C-suite)</li>
+        <li>Urgency and fear creation techniques</li>
+        <li>Rapport-building over email/phone</li>
+        <li>OSINT-driven lure personalization</li>
+        <li>Tracking pixel and read receipt use</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ─── PHASE 10 — PHYSICAL ─── -->
+<section id="phase10" class="phase">
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-number">10</div>
+    <div class="phase-meta">
+      <div class="phase-eyebrow">Phase 10 — Physical & Wireless</div>
+      <div class="phase-title">Physical Intrusion &<br>Wireless Attacks</div>
+      <div class="phase-desc">The digital and physical converge. Physical access to a building usually means game over — regardless of how good the firewalls are. Wireless attacks remain highly effective and underestimated.</div>
+      <div class="phase-duration">⏱ 2–4 weeks</div>
+    </div>
+  </div>
+
+  <div class="card-grid mb-32">
+    <div class="card">
+      <span class="card-icon">🏢</span>
+      <div class="card-title">Physical Security Testing</div>
+      <ul class="checklist mt-16">
+        <li>Tailgating and piggybacking</li>
+        <li>RFID cloning — Proxmark3, Flipper Zero</li>
+        <li>Lock picking — pin tumbler, wafer, disc detainer</li>
+        <li>Impersonation: delivery personnel, IT staff</li>
+        <li>Dumpster diving for sensitive information</li>
+        <li>Rogue USB drops (Rubber Ducky, O.MG cable)</li>
+        <li>Planting network taps (LAN Turtle, Packet Squirrel)</li>
+        <li>Covert camera and recording concepts</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-amber">
+      <span class="card-icon">📶</span>
+      <div class="card-title">Wireless Attacks</div>
+      <ul class="checklist check-amber mt-16">
+        <li>WPA2 4-way handshake capture and crack</li>
+        <li>PMKID attack (hashcat)</li>
+        <li>Evil Twin / Rogue AP with hostapd</li>
+        <li>WPA3 Dragonblood vulnerabilities</li>
+        <li>WPS PIN brute force (Reaver, Bully)</li>
+        <li>802.1X EAP attack types</li>
+        <li>Bluetooth attacks — BTLE, BLE sniffing</li>
+        <li>Tools: Aircrack-ng suite, Hcxtools, Kismet, Bettercap</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ─── PHASE 11 — REPORTING ─── -->
+<section id="phase11" class="phase">
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-number">11</div>
+    <div class="phase-meta">
+      <div class="phase-eyebrow">Phase 11 — Deliverables</div>
+      <div class="phase-title">Documentation,<br>Reporting & Debrief</div>
+      <div class="phase-desc">A vulnerability you found but couldn't communicate clearly is worthless. The report is your final product. It is what clients pay for. Elite red teamers write elite reports.</div>
+      <div class="phase-duration">⏱ Ongoing skill</div>
+    </div>
+  </div>
+
+  <div class="card-grid mb-32">
+    <div class="card">
+      <span class="card-icon">📄</span>
+      <div class="card-title">Report Structure</div>
+      <ul class="checklist mt-16">
+        <li><strong>Executive Summary</strong> — business risk, high-level findings, non-technical language</li>
+        <li><strong>Methodology</strong> — frameworks used, scope, timeline</li>
+        <li><strong>Attack Narrative</strong> — story of the engagement, step by step</li>
+        <li><strong>Findings</strong> — each vuln with: title, severity, CVSS, description, evidence, impact, remediation</li>
+        <li><strong>Appendix</strong> — tools used, raw output, IOCs</li>
+        <li>Severity using CVSS 3.1 scoring</li>
+        <li>MITRE ATT&CK mapping for all TTPs</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-green">
+      <span class="card-icon">📊</span>
+      <div class="card-title">Note-Taking & Evidence</div>
+      <ul class="checklist check-green mt-16">
+        <li>Take timestamped screenshots of every step</li>
+        <li>Record terminal sessions (script, asciinema)</li>
+        <li>Obsidian, CherryTree, or Notion for notes</li>
+        <li>Keep raw tool outputs for the appendix</li>
+        <li>Document attack paths as diagrams (draw.io)</li>
+        <li>Chain of custody for sensitive data found</li>
+      </ul>
+    </div>
+
+    <div class="card card-accent-blue">
+      <span class="card-icon">🗣️</span>
+      <div class="card-title">Debrief & Presentation</div>
+      <ul class="checklist check-blue mt-16">
+        <li>Executive debrief — business impact focus</li>
+        <li>Technical debrief — detailed walk-through with the blue team</li>
+        <li>Live demonstration of critical findings</li>
+        <li>Remediation priority recommendations</li>
+        <li>Purple team exercise: replay attacks with defenders</li>
+        <li>Re-test plan for remediated vulnerabilities</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ─── CERTIFICATIONS ─── -->
+<section id="certs" class="phase">
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-number">12</div>
+    <div class="phase-meta">
+      <div class="phase-eyebrow">Certifications</div>
+      <div class="phase-title">Certifications Worth<br>Your Time & Money</div>
+      <div class="phase-desc">Certifications validate your skills to employers. These are the ones respected in the industry — ordered roughly from beginner to elite.</div>
+    </div>
+  </div>
+
+  <div class="cert-grid mb-32">
+    <div class="cert-card">
+      <div class="cert-badge cert-badge-amber">🟡</div>
+      <div>
+        <div class="cert-title">CompTIA Security+</div>
+        <div class="cert-sub">Entry-level security foundations. Required by many government and enterprise roles.</div>
+        <span class="cert-level badge badge-amber">Beginner</span>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge cert-badge-amber">🟡</div>
+      <div>
+        <div class="cert-title">eJPT (eLearnSecurity)</div>
+        <div class="cert-sub">Junior pentester certification. Practical, hands-on exam. Great first cert.</div>
+        <span class="cert-level badge badge-amber">Beginner</span>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge cert-badge-blue">🔵</div>
+      <div>
+        <div class="cert-title">CEH (EC-Council)</div>
+        <div class="cert-sub">Ethical hacking fundamentals. More theoretical but widely recognized in HR circles.</div>
+        <span class="cert-level badge badge-blue">Intermediate</span>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge cert-badge-red">🔴</div>
+      <div>
+        <div class="cert-title">OSCP (OffSec)</div>
+        <div class="cert-sub">The gold standard of pentesting. 24-hour hands-on exam. Proves real ability. Get this.</div>
+        <span class="cert-level badge badge-red">Intermediate+</span>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge cert-badge-red">🔴</div>
+      <div>
+        <div class="cert-title">CRTO (Zero-Point Security)</div>
+        <div class="cert-sub">Red Team Ops with Cobalt Strike. Best AD + C2 certification available.</div>
+        <span class="cert-level badge badge-red">Advanced</span>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge cert-badge-red">🔴</div>
+      <div>
+        <div class="cert-title">CRTE / CRTP (Altered Security)</div>
+        <div class="cert-sub">Active Directory-specific red teaming. Practical, lab-based, highly respected.</div>
+        <span class="cert-level badge badge-red">Advanced</span>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge cert-badge-red">🔴</div>
+      <div>
+        <div class="cert-title">OSED / OSEP / OSWE (OffSec)</div>
+        <div class="cert-sub">Exploit Dev (OSED), Experienced Pentester (OSEP), Web Expert (OSWE). Elite tier.</div>
+        <span class="cert-level badge badge-red">Expert</span>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge cert-badge-green">🟢</div>
+      <div>
+        <div class="cert-title">PNPT (TCM Security)</div>
+        <div class="cert-sub">Practical Network Pentesting. Affordable, practical, includes report writing. Excellent value.</div>
+        <span class="cert-level badge badge-green">Intermediate</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skills Progress -->
+  <div class="wide-card">
+    <div class="wide-card-accent accent-red"></div>
+    <div class="wide-card-title">Suggested Certification Path</div>
+    <div class="mt-16">
+      <div class="progress-bar-wrap">
+        <div class="progress-label mono">eJPT / Sec+</div>
+        <div class="progress-track"><div class="progress-fill" style="width:20%; background:var(--amber)"></div></div>
+        <div class="progress-pct mono">Months 1-3</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label mono">CEH / PNPT</div>
+        <div class="progress-track"><div class="progress-fill" style="width:40%; background:var(--blue)"></div></div>
+        <div class="progress-pct mono">Months 4-8</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label mono">OSCP</div>
+        <div class="progress-track"><div class="progress-fill" style="width:60%; background:var(--red)"></div></div>
+        <div class="progress-pct mono">Months 9-14</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label mono">CRTO / CRTE</div>
+        <div class="progress-track"><div class="progress-fill" style="width:75%; background:var(--red)"></div></div>
+        <div class="progress-pct mono">Year 1-2</div>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-label mono">OSED/OSEP/OSWE</div>
+        <div class="progress-track"><div class="progress-fill" style="width:95%; background: linear-gradient(90deg, var(--red), var(--purple))"></div></div>
+        <div class="progress-pct mono">Year 2-3</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+<!-- ─── LABS & RESOURCES ─── -->
+<section id="labs" class="phase" style="border-bottom:none">
+<div class="container">
+
+  <div class="phase-header">
+    <div class="phase-number">13</div>
+    <div class="phase-meta">
+      <div class="phase-eyebrow">Resources & Labs</div>
+      <div class="phase-title">Books, Courses &<br>Practice Labs</div>
+      <div class="phase-desc">These are the resources that have produced the best red teamers in the field. Use them deliberately, not passively. Take notes. Build things. Break things.</div>
+    </div>
+  </div>
+
+  <div class="topic-label">Essential Books</div>
+  <div class="card-grid-3 mb-32">
+    <div class="card">
+      <span class="card-icon">📚</span>
+      <div class="card-title">The Hacker Playbook 3</div>
+      <div class="card-body">Peter Kim — Red team tactics, AD attacks, real-world scenarios. Most practical book available.</div>
+      <div class="card-tags"><span class="badge badge-red">Must Read</span></div>
+    </div>
+    <div class="card">
+      <span class="card-icon">📚</span>
+      <div class="card-title">Penetration Testing</div>
+      <div class="card-body">Georgia Weidman — Comprehensive pentest methodology from recon to reporting. Great for OSCP prep.</div>
+      <div class="card-tags"><span class="badge badge-amber">Foundational</span></div>
+    </div>
+    <div class="card">
+      <span class="card-icon">📚</span>
+      <div class="card-title">Red Team Development & Operations</div>
+      <div class="card-body">Joe Vest & James Tubberville — The definitive guide to running a red team program.</div>
+      <div class="card-tags"><span class="badge badge-red">Must Read</span></div>
+    </div>
+    <div class="card">
+      <span class="card-icon">📚</span>
+      <div class="card-title">The Web Application Hacker's Handbook</div>
+      <div class="card-body">Stuttard & Pinto — Still the most comprehensive web app security reference despite its age.</div>
+      <div class="card-tags"><span class="badge badge-blue">Web</span></div>
+    </div>
+    <div class="card">
+      <span class="card-icon">📚</span>
+      <div class="card-title">Hacking: The Art of Exploitation</div>
+      <div class="card-body">Jon Erickson — Buffer overflows, shellcode, cryptography from first principles. Best exploit dev intro.</div>
+      <div class="card-tags"><span class="badge badge-purple">Exploit Dev</span></div>
+    </div>
+    <div class="card">
+      <span class="card-icon">📚</span>
+      <div class="card-title">Evading EDR</div>
+      <div class="card-body">Matt Hand — The only dedicated book on EDR internals and evasion. Essential for modern red teamers.</div>
+      <div class="card-tags"><span class="badge badge-red">Advanced</span></div>
+    </div>
+  </div>
+
+  <div class="topic-label">Online Courses & Platforms</div>
+  <div class="card-grid-3 mb-32">
+    <div class="cert-card">
+      <div class="cert-badge cert-badge-red">🎓</div>
+      <div>
+        <div class="cert-title">TCM Security Academy</div>
+        <div class="cert-sub">Practical Ethical Hacking, AD courses. Best bang-for-buck practical content.</div>
+        <span class="cert-level badge badge-red">Highly Recommended</span>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge cert-badge-blue">🎓</div>
+      <div>
+        <div class="cert-title">PortSwigger Web Academy</div>
+        <div class="cert-sub">Free, the best web app security learning resource that exists. 200+ labs.</div>
+        <span class="cert-level badge badge-green">Free</span>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge cert-badge-amber">🎓</div>
+      <div>
+        <div class="cert-title">HackTheBox Academy</div>
+        <div class="cert-sub">Structured paths with theory + labs. CPTS path is excellent OSCP prep.</div>
+        <span class="cert-level badge badge-amber">Intermediate</span>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge cert-badge-blue">🎓</div>
+      <div>
+        <div class="cert-title">Altered Security (Nikhil Mittal)</div>
+        <div class="cert-sub">Best Active Directory red teaming courses. CRTP, CRTE, CRTO — take all three.</div>
+        <span class="cert-level badge badge-red">Expert</span>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge cert-badge-green">🎓</div>
+      <div>
+        <div class="cert-title">Zero-Point Security (CRTO)</div>
+        <div class="cert-sub">Cobalt Strike + red team ops. Daniel Duggan's course is the field standard.</div>
+        <span class="cert-level badge badge-red">Advanced</span>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge cert-badge-red">🎓</div>
+      <div>
+        <div class="cert-title">Offensive Security (OffSec)</div>
+        <div class="cert-sub">PEN-200 (OSCP), EXP-301 (OSED), PEN-300 (OSEP). The hardest and most respected.</div>
+        <span class="cert-level badge badge-red">Gold Standard</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="topic-label">YouTube Channels & Blogs</div>
+  <div class="card-grid-3 mb-32">
+    <div class="card">
+      <span class="card-icon">▶️</span>
+      <div class="card-title">IppSec</div>
+      <div class="card-body">HTB machine walkthroughs. The single best free video resource for penetration testing. Watch every video.</div>
+    </div>
+    <div class="card card-accent-blue">
+      <span class="card-icon">▶️</span>
+      <div class="card-title">TCM Security (YouTube)</div>
+      <div class="card-body">Free full courses on ethical hacking, networking, AD. Excellent production quality.</div>
+    </div>
+    <div class="card card-accent-green">
+      <span class="card-icon">✍️</span>
+      <div class="card-title">harmj0y Blog</div>
+      <div class="card-body">Will Schroeder's blog — definitive resource on AD attacks. Every post is a research paper.</div>
+    </div>
+    <div class="card card-accent-amber">
+      <span class="card-icon">✍️</span>
+      <div class="card-title">SpecterOps Blog</div>
+      <div class="card-body">BloodHound team and offensive research. The highest-quality AD/C2 content anywhere.</div>
+    </div>
+    <div class="card card-accent-purple">
+      <span class="card-icon">✍️</span>
+      <div class="card-title">S3cur3Th1sSh1t Blog</div>
+      <div class="card-body">AV evasion, C2, and offensive tooling. Extremely practical and up-to-date.</div>
+    </div>
+  </div>
+
+</div>
+</section>
+
+</main>
+
+<!-- ══════════════════════════════ FOOTER ══════════════════════════════ -->
+<footer>
+  <div class="footer-brand"><span>Cyber</span> Assassins</div>
+  <p style="font-size:12px;color:var(--muted);margin-top:6px;font-family:'JetBrains Mono',monospace;letter-spacing:.1em;">ROADMAP FOR RED TEAMING — 2024 EDITION</p>
+  <div class="footer-line"></div>
+  <p class="footer-note">
+    This roadmap is intended for authorized security professionals, students, and researchers operating in legal environments. Always obtain written authorization before any security testing. Unauthorized access is illegal.
+  </p>
+  <div style="margin-top:32px;">
+    <div class="footer-made">
+      MADE WITH ⚔ BY &nbsp;<strong>SHIVAM</strong>
+    </div>
+    <p style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--subtle);margin-top:10px;letter-spacing:.15em;">
+      STAR ⭐ THIS REPO IF IT HELPED YOU
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
